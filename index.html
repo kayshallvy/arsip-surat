@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Pengarsipan Surat</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="styles.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Mobile Toggle Button -->
+            <div class="d-md-none position-fixed top-0 start-0 p-3" style="z-index: 1030;">
+                <button class="btn btn-dark" type="button" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+            
+            <!-- Mobile Overlay -->
+            <div class="sidebar-overlay d-md-none" id="sidebarOverlay" onclick="closeSidebar()"></div>
+            
+            <!-- Sidebar -->
+            <nav class="col-md-3 col-lg-2 d-md-block bg-dark sidebar" id="sidebar">
+                <div class="position-sticky pt-3">
+                    <!-- Mobile Close Button -->
+                    <div class="d-md-none text-end mb-3">
+                        <button class="btn btn-outline-light btn-sm" onclick="closeSidebar()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="text-center mb-4">
+                        <h4 class="text-white"><i class="fas fa-archive"></i> Arsip Surat</h4>
+                        <p class="text-muted">Sistem Pengelolaan</p>
+                    </div>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="#" onclick="showDashboard()">
+                                <i class="fas fa-tachometer-alt"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="showSuratMasuk()">
+                                <i class="fas fa-inbox"></i> Surat Masuk
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="showSuratKeluar()">
+                                <i class="fas fa-paper-plane"></i> Surat Keluar
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="showPencarian()">
+                                <i class="fas fa-search"></i> Pencarian
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="showLaporan()">
+                                <i class="fas fa-chart-bar"></i> Laporan
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Main content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2" id="page-title">Dashboard</h1>
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <div class="btn-group me-2">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="exportData()">
+                                <i class="fas fa-download"></i> Export
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Content -->
+                <div id="dashboard-content">
+                    <div class="row">
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="card border-left-primary shadow h-100 py-2">
+                                <div class="card-body">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                                Surat Masuk</div>
+                                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="surat-masuk-count">0</div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="fas fa-inbox fa-2x text-gray-300"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="card border-left-success shadow h-100 py-2">
+                                <div class="card-body">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                                Surat Keluar</div>
+                                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="surat-keluar-count">0</div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="fas fa-paper-plane fa-2x text-gray-300"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="card border-left-info shadow h-100 py-2">
+                                <div class="card-body">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                                Total Surat</div>
+                                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="total-surat-count">0</div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="fas fa-clipboard-list fa-2x text-gray-300"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="card border-left-warning shadow h-100 py-2">
+                                <div class="card-body">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                                Surat Hari Ini</div>
+                                            <div class="h5 mb-0 font-weight-bold text-gray-800" id="surat-hari-ini-count">0</div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="fas fa-calendar-day fa-2x text-gray-300"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="card shadow mb-4">
+                                <div class="card-header py-3">
+                                    <h6 class="m-0 font-weight-bold text-primary">Surat Masuk Terbaru</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div id="surat-masuk-recent"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-6">
+                            <div class="card shadow mb-4">
+                                <div class="card-header py-3">
+                                    <h6 class="m-0 font-weight-bold text-primary">Surat Keluar Terbaru</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div id="surat-keluar-recent"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Surat Masuk Content -->
+                <div id="surat-masuk-content" style="display: none;">
+                    <div class="d-flex justify-content-end align-items-center mb-3">
+                        <button class="btn btn-primary" onclick="showTambahSuratMasuk()">
+                            <i class="fas fa-plus"></i> Tambah Surat Masuk
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>No</th>
+                                    <th>Nomor Surat</th>
+                                    <th>Tanggal Surat</th>
+                                    <th>Pengirim</th>
+                                    <th>Perihal</th>
+                                    <th>File</th>
+                                    <th>Status</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="surat-masuk-table">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Surat Keluar Content -->
+                <div id="surat-keluar-content" style="display: none;">
+                    <div class="d-flex justify-content-end align-items-center mb-3">
+                        <button class="btn btn-primary" onclick="showTambahSuratKeluar()">
+                            <i class="fas fa-plus"></i> Tambah Surat Keluar
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>No</th>
+                                    <th>Nomor Surat</th>
+                                    <th>Tanggal Surat</th>
+                                    <th>Tujuan</th>
+                                    <th>Perihal</th>
+                                    <th>File</th>
+                                    <th>Status</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="surat-keluar-table">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Pencarian Content -->
+                <div id="pencarian-content" style="display: none;">
+                    <div class="card">
+                        <div class="card-header">
+                            <!-- Judul akan ditampilkan di header -->
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <input type="text" class="form-control" id="search-keyword" placeholder="Kata kunci...">
+                                </div>
+                                <div class="col-md-3">
+                                    <select class="form-control" id="search-type">
+                                        <option value="all">Semua</option>
+                                        <option value="masuk">Surat Masuk</option>
+                                        <option value="keluar">Surat Keluar</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="date" class="form-control" id="search-date">
+                                </div>
+                                <div class="col-md-2">
+                                    <button class="btn btn-primary w-100" onclick="searchSurat()">
+                                        <i class="fas fa-search"></i> Cari
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <div id="search-results"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Laporan Content -->
+                <div id="laporan-content" style="display: none;">
+                    <div class="card">
+                        <div class="card-header">
+                            <!-- Judul akan ditampilkan di header -->
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <canvas id="chartSurat"></canvas>
+                                </div>
+                                <div class="col-md-6">
+                                    <div id="laporan-statistik"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal Tambah Surat Masuk -->
+    <div class="modal fade" id="modalTambahSuratMasuk" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Tambah Surat Masuk</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formSuratMasuk">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Nomor Surat</label>
+                                    <input type="text" class="form-control" id="nomorSuratMasuk" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Tanggal Surat</label>
+                                    <input type="date" class="form-control" id="tanggalSuratMasuk" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Pengirim</label>
+                            <input type="text" class="form-control" id="pengirimSuratMasuk" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Perihal</label>
+                            <textarea class="form-control" id="perihalSuratMasuk" rows="3" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Keterangan</label>
+                            <textarea class="form-control" id="keteranganSuratMasuk" rows="3"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Upload File Surat</label>
+                            <input type="file" class="form-control" id="fileSuratMasuk" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                            <small class="form-text text-muted">Format yang didukung: PDF, DOC, DOCX, JPG, JPEG, PNG (Maksimal 5MB)</small>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-primary" onclick="tambahSuratMasuk()">Simpan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Tambah Surat Keluar -->
+    <div class="modal fade" id="modalTambahSuratKeluar" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Tambah Surat Keluar</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formSuratKeluar">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Nomor Surat</label>
+                                    <input type="text" class="form-control" id="nomorSuratKeluar" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Tanggal Surat</label>
+                                    <input type="date" class="form-control" id="tanggalSuratKeluar" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Tujuan</label>
+                            <input type="text" class="form-control" id="tujuanSuratKeluar" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Perihal</label>
+                            <textarea class="form-control" id="perihalSuratKeluar" rows="3" required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Keterangan</label>
+                            <textarea class="form-control" id="keteranganSuratKeluar" rows="3"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Upload File Surat</label>
+                            <input type="file" class="form-control" id="fileSuratKeluar" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                            <small class="form-text text-muted">Format yang didukung: PDF, DOC, DOCX, JPG, JPEG, PNG (Maksimal 5MB)</small>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-primary" onclick="tambahSuratKeluar()">Simpan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Detail Surat -->
+    <div class="modal fade" id="modalDetailSurat" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Detail Surat</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="detailSuratContent">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
